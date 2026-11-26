@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="hero">
+    <p class="eyebrow">YOUR PRODUCTIVITY SPACE</p>
+    <h1>Manage your work.<br>One task at a time.</h1>
+    <p class="subtitle">Create, track and complete your daily tasks.</p>
+</section>
+
+<section class="panel">
+    <h3>Create a new task</h3>
+
+    <form action="{{ url_for('main.create_task') }}" method="POST">
+        <input type="text" name="title"
+               placeholder="Enter task title..." maxlength="120" required>
+
+        <textarea name="description"
+                  placeholder="Task description (optional)"></textarea>
+
+        <button type="submit">+ Add Task</button>
+    </form>
+</section>
+
+<section class="tasks">
+    <h3>Your Tasks ({{ tasks|length }})</h3>
+
+    {% for task in tasks %}
+        <div class="task-card">
+            <div class="task-info">
+                <h4 class="{{ 'completed' if task.completed else '' }}">
+                    {{ task.title }}
+                </h4>
+                <p>{{ task.description or 'No description provided' }}</p>
+                <small>{{ 'Completed' if task.completed else 'Pending' }}</small>
+            </div>
+
+            <div class="actions">
+                <form method="POST"
+                      action="{{ url_for('main.toggle_task', task_id=task.id) }}">
+                    <button class="secondary" type="submit">
+                        {{ 'Undo' if task.completed else 'Complete' }}
+                    </button>
+                </form>
+
+                <form method="POST"
+                      action="{{ url_for('main.delete_task', task_id=task.id) }}">
+                    <button class="danger" type="submit">Delete</button>
+                </form>
+            </div>
+        </div>
+    {% else %}
+        <p class="empty">No tasks yet. Create your first task above!</p>
+    {% endfor %}
+</section>
+
+{% endblock %}
